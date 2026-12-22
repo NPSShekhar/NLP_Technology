@@ -11,7 +11,9 @@ function withTimeout(promise) {
 }
 
 export function loadRecaptcha() {
-  if (!siteKey?.trim()) return Promise.reject(failure());
+  if (!siteKey?.trim()) return Promise.reject(new Error(
+    "Security verification is unavailable: VITE_RECAPTCHA_SITE_KEY is missing. Configure the public site key in frontend/.env and restart the frontend."
+  ));
   if (!scriptPromise) {
     let script;
     scriptPromise = withTimeout(new Promise((resolve, reject) => {
@@ -35,8 +37,9 @@ export function loadRecaptcha() {
 
 // Execute only on submission. No tokens are retained or reused on retries.
 export async function getRecaptchaToken(action) {
+  // Preserve configuration errors so a missing key is actionable.
+  const captcha = await loadRecaptcha();
   try {
-    const captcha = await loadRecaptcha();
     const token = await withTimeout(captcha.execute(siteKey, { action }));
     if (typeof token !== "string" || !token) throw failure();
     return token;

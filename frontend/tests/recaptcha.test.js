@@ -28,6 +28,12 @@ test('missing key, execute failure and script timeout reject', async () => {
   }
 });
 
+test('missing site key explains the configuration fix without loading Google', async () => {
+  const api = setup({ key: '' });
+  await assert.rejects(api.get('admin_login'), /VITE_RECAPTCHA_SITE_KEY is missing.*frontend\/\.env/);
+  assert.deepEqual(api.counts(), { scripts: 0, executions: 0 });
+});
+
 test('preloading loads once without consuming a token', async () => {
  const api = setup();
  await Promise.all([api.load(), api.load()]);

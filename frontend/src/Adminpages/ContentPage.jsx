@@ -19,9 +19,30 @@ import EnquiriesManager from "./EnquiriesManager";
 const API_URL =
   API_BASE_URL;
 
+const ADMIN_SESSION_KEY = "nlp.admin.authorization";
+
 export default function ContentPage() {
   const [activeTab, setActiveTab] = useState("popup");
-  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(ADMIN_SESSION_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleAuthentication = (authorization) => {
+    try {
+      if (authorization) {
+        window.sessionStorage.setItem(ADMIN_SESSION_KEY, authorization);
+      } else {
+        window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      }
+    } catch {
+      // Keep login usable when the browser blocks session storage.
+    }
+    setIsAuthenticated(authorization);
+  };
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -51,7 +72,7 @@ export default function ContentPage() {
   const maskImage = useMotionTemplate`radial-gradient(150px circle at ${mouseX}px ${mouseY}px, black, transparent)`;
 
   if (!isAuthenticated) {
-    return <AdminLogin onLogin={setIsAuthenticated} />;
+    return <AdminLogin onLogin={handleAuthentication} />;
   }
 
   return (
@@ -101,7 +122,7 @@ export default function ContentPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center md:flex-col md:items-center lg:flex-row">
             <button
               type="button"
-              onClick={() => setIsAuthenticated(null)}
+              onClick={() => handleAuthentication(null)}
               className="inline-flex h-[44px] w-fit shrink-0 whitespace-nowrap items-center gap-2 justify-center rounded-[12px] border border-[#64748B] bg-transparent px-6 font-['DM_Sans'] text-[15px] md:text-[18px] font-medium text-[#FFFFFF] transition-all duration-300 ease-out hover:bg-[#FFFFFF] hover:text-[#2A2E34] hover:scale-[1.04] active:scale-95 shadow-md"  >
               <LogOut size={18} />
               Logout

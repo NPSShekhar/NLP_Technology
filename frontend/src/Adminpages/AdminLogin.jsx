@@ -107,11 +107,11 @@ export default function AdminLogin({ onLogin }) {
             </div>
 
             {/* Error Message */}
-            <div className={`overflow-hidden transition-all duration-300 ease-in-out ${error ? "h-6 opacity-100" : "h-0 opacity-0"}`}>
-              <p className="text-center text-[13px] font-medium text-red-500">
+            {error && <div>
+              <p role="alert" className="text-center text-[13px] font-medium text-red-500">
                 {error}
               </p>
-            </div>
+            </div>}
 
             {/* Submit Button */}
             <button
